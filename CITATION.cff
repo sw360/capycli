@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: CaPyCLI
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Thomas
+    family-names: Graf
+    orcid: 'https://orcid.org/0009-0000-3375-0578'
+  - family-names: "Hillier"
+    given-names: "Gernot"
+repository-code: 'https://github.com/sw360/capycli'
+repository-artifact: 'https://pypi.org/project/capycli/'
+abstract: >-
+  License compliance automation Python Command Line Tool for
+  SW360
+keywords:
+  - SW360
+  - SBOM
+  - License Compliance
+license: MIT
+title: "CaPyCLI"
+version: 2.13.0
+date-released: 2026-11-15
