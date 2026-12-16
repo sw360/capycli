@@ -9,6 +9,7 @@
 import sys
 from typing import Any
 
+import capycli.dependencies.go
 import capycli.dependencies.javascript
 import capycli.dependencies.maven_list
 import capycli.dependencies.maven_pom
@@ -36,6 +37,7 @@ def run_dependency_command(args: Any) -> None:
         print("    MavenPom          determine dependencies for a Java/Maven project using the pom.xml file")
         print("    MavenList         determine dependencies for a Java/Maven project using a Maven command")
         print("    Rust              determine dependencies for a Rust project")
+        print("    Go                determine dependencies for a Go project")
         return
 
     subcommand = args.command[1].lower()
@@ -73,6 +75,12 @@ def run_dependency_command(args: Any) -> None:
         """Determine Rust components/dependencies for a given project"""
         app6 = capycli.dependencies.rust.GetRustDependencies()
         app6.run(args)
+        return
+
+    if subcommand == "go":
+        """Determine Go components/dependencies for a given project"""
+        app7 = capycli.dependencies.go.GetGoDependencies()
+        app7.run(args)
         return
 
     print_red("Unknown sub-command: " + subcommand)
