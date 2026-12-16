@@ -1,3 +1,11 @@
+# -------------------------------------------------------------------------------
+# Copyright (c) 2026 ritusinhrathod2-svg
+# All Rights Reserved.
+# Author: ritusinhrathod2@gmail.com
+#
+# SPDX-License-Identifier: MIT
+# -------------------------------------------------------------------------------
+
 import os
 import tempfile
 import unittest
