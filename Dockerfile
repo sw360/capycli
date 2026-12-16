@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: (c) 2018-2025 Siemens
+# SPDX-FileCopyrightText: (c) 2018-2026 Siemens
 # SPDX-License-Identifier: MIT
 
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ARG VERSION
 
