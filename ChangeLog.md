@@ -5,6 +5,10 @@
 
 # CaPyCli - Clearing Automation Python Command Line Tool for SW360
 
+## NEXT
+
+* Fixed hash calculation for JavaScript dependencies in SBOMs.
+
 ## 2.13.0
 
 * On order to reduce moderation requests on SW360, the "Binary Download URL"
