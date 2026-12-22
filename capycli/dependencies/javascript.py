@@ -14,6 +14,7 @@ import sys
 from typing import Any, Dict, Optional, Tuple
 
 import requests
+from cyclonedx.contrib.license.factories import LicenseFactory
 from cyclonedx.model import ExternalReference, ExternalReferenceType, HashAlgorithm, HashType, Property, XsUri
 from cyclonedx.model.bom import Bom
 from cyclonedx.model.component import Component
@@ -182,10 +183,15 @@ class GetJavascriptDependencies(capycli.common.dependencies_base.DependenciesBas
                             content=hash_hex))
                     cxcomp.external_references.add(ext_ref)
 
-                    prop = Property(
-                        name=CycloneDxSupport.CDX_PROP_LANGUAGE,
-                        value="Javascript")
-                    cxcomp.properties.add(prop)
+                license = dep.get("license", "")
+                if license:
+                    license_factory = LicenseFactory()
+                    cxcomp.licenses.add(license_factory.make_with_name(license))
+
+                prop = Property(
+                    name=CycloneDxSupport.CDX_PROP_LANGUAGE,
+                    value="Javascript")
+                cxcomp.properties.add(prop)
 
                 if cxcomp not in sbom.components:
                     sbom.components.add(cxcomp)
