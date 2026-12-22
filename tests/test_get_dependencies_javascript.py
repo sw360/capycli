@@ -9,13 +9,14 @@
 import os
 from typing import Any, Dict
 
-from cyclonedx.model import XsUri
+from cyclonedx.model import HashAlgorithm, XsUri
 from cyclonedx.model.component import Component
 
 import capycli.common.script_base
 import capycli.dependencies.javascript
 from capycli.common.capycli_bom_support import CaPyCliBom, CycloneDxSupport, SbomCreator
 from capycli.common.json_support import write_json_to_file
+from capycli.dependencies.javascript import parse_integrity_hash
 from capycli.main.result_codes import ResultCode
 from tests.test_base import AppArguments, TestBase
 
@@ -340,6 +341,61 @@ class TestGetDependenciesJavascript(TestBase):
         self.assertEqual("7.8.1", sbom.components[2].version)
 
         self.delete_file(self.OUTPUTFILE2)
+
+    def test_parse_integrity_hash_sha1(self) -> None:
+        result = parse_integrity_hash("sha1-Pl5NoDxgfJ3NkuN901aHoUoUDBY=")
+        self.assertIsNotNone(result)
+        assert result is not None
+        alg, hex_val = result
+        self.assertEqual(HashAlgorithm.SHA_1, alg)
+        self.assertEqual(
+            "3e5e4da03c607c9dcd92e37dd35687a14a140c16",
+            hex_val)
+
+    def test_parse_integrity_hash_sha512(self) -> None:
+        result = parse_integrity_hash(
+            "sha512-MQ0AOkh8VeM8MCQF4GZ4bRSrdPu8JL0Bvw==")
+        self.assertIsNotNone(result)
+        assert result is not None
+        alg, _ = result
+        self.assertEqual(HashAlgorithm.SHA_512, alg)
+
+    def test_parse_integrity_hash_empty(self) -> None:
+        self.assertIsNone(parse_integrity_hash(""))
+
+    def test_parse_integrity_hash_unknown_algorithm(self) -> None:
+        self.assertIsNone(parse_integrity_hash("md5-abc123"))
+
+    def test_parse_integrity_hash_no_hyphen(self) -> None:
+        self.assertIsNone(parse_integrity_hash("nohyphen"))
+
+    def test_convert_package_lock_has_hash(self) -> None:
+        self.create_package_lock_1("test_pl_hash.json")
+        sut = capycli.dependencies.javascript.GetJavascriptDependencies()
+        sbom = sut.convert_package_lock("test_pl_hash.json")
+        self.assertEqual(1, len(sbom.components))
+
+        comp = sbom.components[0]
+        binary_hash = CycloneDxSupport.get_binary_file_hash(comp)
+        self.assertEqual(
+            "3e5e4da03c607c9dcd92e37dd35687a14a140c16",
+            binary_hash)
+
+        self.delete_file("test_pl_hash.json")
+
+    def test_convert_package_lock_3_has_hash(self) -> None:
+        self.create_package_lock_3("test_pl3_hash.json")
+        sut = capycli.dependencies.javascript.GetJavascriptDependencies()
+        sbom = sut.convert_package_lock("test_pl3_hash.json")
+        self.assertEqual(1, len(sbom.components))
+
+        comp = sbom.components[0]
+        binary_hash = CycloneDxSupport.get_binary_file_hash(comp)
+        self.assertEqual(
+            "3e5e4da03c607c9dcd92e37dd35687a14a140c16",
+            binary_hash)
+
+        self.delete_file("test_pl3_hash.json")
 
 
 if __name__ == "__main__":

@@ -6,11 +6,12 @@
 # SPDX-License-Identifier: MIT
 # -------------------------------------------------------------------------------
 
+import base64
 import json
 import logging
 import os
 import sys
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 import requests
 from cyclonedx.model import ExternalReference, ExternalReferenceType, HashAlgorithm, HashType, Property, XsUri
@@ -26,6 +27,31 @@ from capycli.common.print import print_red, print_text, print_yellow
 from capycli.main.result_codes import ResultCode
 
 LOG = get_logger(__name__)
+
+SRI_ALGORITHM_MAP = {
+    "sha1": HashAlgorithm.SHA_1,
+    "sha256": HashAlgorithm.SHA_256,
+    "sha384": HashAlgorithm.SHA_384,
+    "sha512": HashAlgorithm.SHA_512,
+}
+
+
+def parse_integrity_hash(integrity: str) -> Optional[Tuple[HashAlgorithm, str]]:
+    """Parse an SRI integrity string into a CycloneDX hash algorithm and hex value."""
+    if not integrity or "-" not in integrity:
+        return None
+
+    prefix, _, b64_value = integrity.partition("-")
+    algorithm = SRI_ALGORITHM_MAP.get(prefix.lower())
+    if not algorithm or not b64_value:
+        return None
+
+    try:
+        hex_value = base64.b64decode(b64_value).hex()
+    except Exception:
+        return None
+
+    return algorithm, hex_value
 
 
 class GetJavascriptDependencies(capycli.common.dependencies_base.DependenciesBase):
@@ -68,18 +94,13 @@ class GetJavascriptDependencies(capycli.common.dependencies_base.DependenciesBas
                     type=ExternalReferenceType.DISTRIBUTION,
                     comment=CaPyCliBom.BINARY_FILE_COMMENT,
                     url=XsUri(url))
-                # the encoding of the hashes in package-lock.json is incompatible to
-                # the encoding in CyloneDX.
-                # hash = dep.get("integrity", "")
-                # hash_alg = None
-                # if hash.startswith("sha512"):
-                #     hash_alg = HashAlgorithm.SHA_512
-                # if hash.startswith("sha1"):
-                #     hash_alg = HashAlgorithm.SHA_1
-                # if hash and hash_alg:
-                #     ext_ref.hashes.add(HashType(
-                #         algorithm=hash_alg,
-                #         hash_value=hash))
+                integrity = dep.get("integrity", "")
+                parsed = parse_integrity_hash(integrity)
+                if parsed:
+                    hash_alg, hash_hex = parsed
+                    ext_ref.hashes.add(HashType(
+                        alg=hash_alg,
+                        content=hash_hex))
                 cxcomp.external_references.add(ext_ref)
 
                 prop = Property(
@@ -133,6 +154,14 @@ class GetJavascriptDependencies(capycli.common.dependencies_base.DependenciesBas
                         type=ExternalReferenceType.DISTRIBUTION,
                         comment=CaPyCliBom.BINARY_URL_COMMENT,
                         url=XsUri(url))
+
+                    integrity = dep.get("integrity", "")
+                    parsed = parse_integrity_hash(integrity)
+                    if parsed:
+                        hash_alg, hash_hex = parsed
+                        ext_ref.hashes.add(HashType(
+                            alg=hash_alg,
+                            content=hash_hex))
                     cxcomp.external_references.add(ext_ref)
 
                 url = dep.get("resolved", "").split('/')[-1]
@@ -144,6 +173,13 @@ class GetJavascriptDependencies(capycli.common.dependencies_base.DependenciesBas
                         comment=CaPyCliBom.BINARY_FILE_COMMENT,
                         url=XsUri(url))
 
+                    integrity = dep.get("integrity", "")
+                    parsed = parse_integrity_hash(integrity)
+                    if parsed:
+                        hash_alg, hash_hex = parsed
+                        ext_ref.hashes.add(HashType(
+                            alg=hash_alg,
+                            content=hash_hex))
                     cxcomp.external_references.add(ext_ref)
 
                     prop = Property(
@@ -265,11 +301,14 @@ class GetJavascriptDependencies(capycli.common.dependencies_base.DependenciesBas
                 ExternalReferenceType.DISTRIBUTION,
                 CaPyCliBom.BINARY_FILE_COMMENT)
             if ext_ref2:
-                hash = info.get("dist", "").get("integrity", "")
-                if hash:
+                dist = info.get("dist")
+                integrity = dist.get("integrity", "") if isinstance(dist, dict) else ""
+                parsed = parse_integrity_hash(integrity)
+                if parsed:
+                    hash_alg, hash_hex = parsed
                     ext_ref2.hashes.add(HashType(
-                        alg=HashAlgorithm.SHA_1,
-                        content=hash))
+                        alg=hash_alg,
+                        content=hash_hex))
 
         return bomitem
 
