@@ -8,6 +8,7 @@
 ## NEXT
 
 * Fixed hash calculation for JavaScript dependencies in SBOMs.
+* Add license from package-lock.json (if it exists) to the SBOM.
 
 ## 2.13.0
 
