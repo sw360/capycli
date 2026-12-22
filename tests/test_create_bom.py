@@ -17,6 +17,7 @@ from capycli.common.capycli_bom_support import CaPyCliBom, CycloneDxSupport
 from capycli.main.result_codes import ResultCode
 from capycli.project.create_bom import CreateBom
 from tests.test_base import AppArguments, TestBasePytest
+from tests.test_script_base import TestScriptBase
 
 
 class TestCreateBom(TestBasePytest):
@@ -37,6 +38,10 @@ class TestCreateBom(TestBasePytest):
 
     @responses.activate
     def test_no_login(self) -> None:
+
+        tsb = TestScriptBase()
+        tsb.add_keycloak_response()
+
         sut = CreateBom()
 
         args = AppArguments()
