@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
       - name: Set up Python
         uses: actions/setup-python@v3
         with:
@@ -37,7 +37,9 @@ jobs:
           # install poetry
           python -m pip install poetry
 
-          # install all dependencies using poetry
+      - name: Build CaPyCLI
+        run: |
+          # build CaPyCLI using poetry
           poetry build
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
@@ -55,7 +57,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
+        with:
+          name: dist
+          path: dist
 
       - name: Generate image name for docker
         run: |
