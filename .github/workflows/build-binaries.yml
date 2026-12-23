@@ -11,9 +11,28 @@ on:
 
 jobs:
   build:
-    uses: ./.github/workflows/build.yml
-    with:
-      python-version: 3.14
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+        
+      - name: Install dependencies
+        run: |
+          # update pip
+          python -m pip install --upgrade pip
+
+          # install poetry
+          python -m pip install poetry
+
+      - name: Build CaPyCLI
+        run: |
+          # build CaPyCLI using poetry
+          poetry build
 
   build-binary-linux:
     needs: build
