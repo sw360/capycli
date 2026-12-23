@@ -41,3 +41,13 @@ jobs:
         run: |
           # install all dependencies using poetry
           poetry install --no-root
+
+      - name: Build CaPyCLI
+        run: |
+          # build CaPyCLI using poetry
+          poetry build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: dist
+          path: dist/
