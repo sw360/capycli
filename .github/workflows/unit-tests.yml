@@ -13,21 +13,19 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
-
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
+    # Call the reusable workflow to prepare and install the project
+    uses: ./.github/workflows/prepare_install.yml
+    with:
+      python-version: ${{ matrix.python-version }}
 
     steps:
-    - name: Prepare and Install Project
-      uses: ./.github/workflows/prepare_install.yml
-      with:
-        python-version: ${{ matrix.python-version }}
-    
     - name: Test with pytest
       run: |
         poetry run coverage run -m pytest
