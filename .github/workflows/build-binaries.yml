@@ -11,7 +11,6 @@ on:
 
 jobs:
   build-binary-linux:
-    needs: build
     runs-on: ubuntu-latest
 
     steps:
@@ -54,7 +53,6 @@ jobs:
           path: dist/capycli-linux-x64
 
   build-binary-windows:
-    needs: build
     runs-on: windows-latest
 
     steps:
