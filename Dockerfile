@@ -1,26 +1,25 @@
 # SPDX-FileCopyrightText: (c) 2018-2026 Siemens
 # SPDX-License-Identifier: MIT
 
-FROM python:3.13-slim
-
-ARG VERSION
+FROM python:3.14-slim
+LABEL maintainer="thomas.graf@siemens.com"
 
 ARG MY_PATH=/opt/capycli
-ARG MY_VENV=${MY_PATH}/venv
 
-RUN mkdir -p "${MY_PATH}"
-RUN python -m venv --without-pip "${MY_VENV}"
-ENV VIRTUAL_ENV=${MY_VENV}
-ENV PATH=${VIRTUAL_ENV}/bin:${PATH}
+# install dependencies
+RUN apt-get update && \
+    apt-get install -y \
+    curl \
+    zip \
+    git \
+    && apt-get clean
+RUN rm -rf /var/cache/apt/archives /var/lib/apt/lists
 
-COPY ./dist ${MY_PATH}/dist
-RUN pip --python "${MY_VENV}" \
-   install --no-cache-dir --no-input --progress-bar=off \
-   --verbose --debug \
-   --prefix "${MY_VENV}" --require-virtualenv \
-   --compile \
-   "capycli==${VERSION}" --find-links "file://${MY_PATH}/dist"
-RUN rm -rf ${MY_PATH}/dist
+# Install CaPyCLI wheel
+COPY dist/capycli-*-py3-none-any.whl .
+RUN pip install --root-user-action=ignore *.whl
+
+ENV FORCE_COLOR=1
 
 # reset entrypoint
 ENTRYPOINT []

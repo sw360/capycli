@@ -71,7 +71,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
         with:
           context: .
-          file: Dockerfile_ci
+          file: Dockerfile
           push: true
           labels: ${{ toJSON(steps.metadata.outputs.labels) }}
           tags: ${{ steps.metadata.outputs.tags }}
