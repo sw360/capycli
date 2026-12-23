@@ -10,12 +10,14 @@ on:
   workflow_dispatch:  # only manually
 
 jobs:
-  build:
+  build-binary-linux:
+    needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
@@ -33,14 +35,6 @@ jobs:
         run: |
           # build CaPyCLI using poetry
           poetry build
-
-  build-binary-linux:
-    needs: build
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
 
       - name: Build Linux Binary
         run: |
@@ -66,6 +60,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+        
+      - name: Install dependencies
+        run: |
+          # update pip
+          python -m pip install --upgrade pip
+
+          # install poetry
+          python -m pip install poetry
+
+      - name: Build CaPyCLI
+        run: |
+          # build CaPyCLI using poetry
+          poetry build
 
       - name: Build Windows Binary
         shell: pwsh
