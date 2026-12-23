@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2018-2025 Siemens
+# SPDX-FileCopyrightText: (c) 2018-2026 Siemens
 # SPDX-License-Identifier: MIT
 
 [project]
@@ -6,13 +6,13 @@ name = "capycli"
 version = "2.13.1"
 description = "CaPyCli - Clearing Automation Python Command Line Interface for SW360"
 readme="Readme.md"
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11,<3.16"
 license = "MIT"
 authors = [
     {name = "Thomas Graf", email="thomas.graf@siemens.com"},
     {name = "Gernot Hillier", email="gernot.hillier@siemens.com"}
 ]
-keywords = ["sw360", "cli, automation", "license", "compliance", "clearing"]
+keywords = ["sw360", "cli", "automation", "license", "compliance", "clearing"]
 license-files = [
     "License.md"
 ]
@@ -62,9 +62,9 @@ include = [
 ]
 
 [tool.poetry.group.dev.dependencies]
-coverage = "^5.4"
-responses = "0.24.1"
-pytest = "7.4.3"
+coverage = "^7.6"
+responses = "^0.25.0"
+pytest = "^8.3.0"
 cli-test-helpers = "^3.1.0"
 isort = "^5.12.0"
 mypy = "^1.8.0"
