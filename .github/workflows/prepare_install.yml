@@ -1,0 +1,43 @@
+# This workflow will install the project using poetry
+
+# Copyright (c) 2026 Siemens
+# Author: thomas.graf@siemens.com
+# SPDX-License-Identifier: MIT
+
+name: Prepare and Install Project
+
+on: 
+    workflow_call:  # this is intended as a reusable workflow
+      inputs:
+        python-version:
+          description: 'Python version to use'
+          required: true
+          type: string
+          default: '3.14'
+    workflow_dispatch:
+
+jobs:
+  called-workflow:
+    name: prepare-and-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+        
+      - name: Install dependencies
+        run: |
+          # update pip
+          python -m pip install --upgrade pip
+
+          # install poetry
+          python -m pip install poetry
+
+      - name: Install CaPyCLI
+        run: |
+          # install all dependencies using poetry
+          poetry install --no-root
