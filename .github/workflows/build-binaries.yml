@@ -20,7 +20,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: 3.14
         
       - name: Install dependencies
         run: |
@@ -68,7 +68,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: 3.14
         
       - name: Install dependencies
         run: |
