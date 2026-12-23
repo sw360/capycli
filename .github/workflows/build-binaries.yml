@@ -38,6 +38,9 @@ jobs:
           # build CaPyCLI using poetry
           poetry build
 
+          # install CaPyCLI
+          poetry install 
+
       - name: Build Linux Binary
         run: |
           # Remove any existing build artifacts for Linux binary
@@ -82,6 +85,9 @@ jobs:
         run: |
           # build CaPyCLI using poetry
           poetry build
+
+          # install CaPyCLI
+          poetry install 
 
       - name: Build Windows Binary
         shell: pwsh
