@@ -84,6 +84,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
 
+      - name: Generate image name for docker
+        run: |
+          # should be sw360/capycli
+          echo "IMAGE_NAME=${{ env.REPO }}" >> $GITHUB_ENV
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4.8.0
         with:
