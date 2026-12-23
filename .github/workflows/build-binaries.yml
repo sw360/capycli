@@ -30,6 +30,9 @@ jobs:
           # install poetry
           python -m pip install poetry
 
+          # install pyinstaller
+          python -m pip install pyinstaller
+
       - name: Build CaPyCLI
         run: |
           # build CaPyCLI using poetry
@@ -71,6 +74,9 @@ jobs:
 
           # install poetry
           python -m pip install poetry
+
+          # install pyinstaller
+          python -m pip install pyinstaller
 
       - name: Build CaPyCLI
         run: |
