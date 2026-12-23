@@ -4,7 +4,7 @@
 # Author: thomas.graf@siemens.com
 # SPDX-License-Identifier: MIT
 
-name: Build Container
+name: Build Container Image
 
 on: 
     push:
@@ -18,7 +18,35 @@ env:
   REPO: ${{ github.repository }}
 
 jobs:
-  build-collection:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: 3.14
+        
+      - name: Install dependencies
+        run: |
+          # update pip
+          python -m pip install --upgrade pip
+
+          # install poetry
+          python -m pip install poetry
+
+          # install all dependencies using poetry
+          poetry build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: dist
+          path: dist/
+
+  build-image:
+    needs: build
     runs-on: ubuntu-latest
 
     permissions:
@@ -27,7 +55,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Generate image name for docker
         run: |
