@@ -5,10 +5,12 @@
 
 # CaPyCli - Clearing Automation Python Command Line Tool for SW360
 
-## NEXT
+## 2.13.1
 
 * Fixed hash calculation for JavaScript dependencies in SBOMs.
 * Add license from package-lock.json (if it exists) to the SBOM.
+* Have far more CI scripts.
+* Update dependencies.
 
 ## 2.13.0
 
