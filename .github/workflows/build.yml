@@ -12,6 +12,7 @@ on:
         python-version:
           description: 'Python version to use'
           required: true
+          type: string
           default: '3.14'
     workflow_dispatch:
 

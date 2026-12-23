@@ -19,33 +19,9 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-      - name: Set up Python
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version: 3.14
-        
-      - name: Install dependencies
-        run: |
-          # update pip
-          python -m pip install --upgrade pip
-
-          # install poetry
-          python -m pip install poetry
-
-      - name: Build CaPyCLI
-        run: |
-          # build CaPyCLI using poetry
-          poetry build
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
-        with:
-          name: dist
-          path: dist/
+    uses: ./.github/workflows/build.yml
+    with:
+      python-version: 3.14
 
   build-image:
     needs: build
