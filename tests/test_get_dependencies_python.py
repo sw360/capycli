@@ -203,24 +203,39 @@ class TestGetDependenciesPython(TestBase):
         )
 
         # for is_sourcefile_accessible()
+
+        # !! 3.0.4.zip
         responses.add(
             responses.HEAD,
             url="https://github.com/chardet/chardet/archive/tags/3.0.4.zip",
-            body="""
-            """,
             status=302,
-            content_type="application/json",
-            adding_headers={"location": "https://codeload.github.com/chardet/chardet/zip/tags/3.0.4"},
+            content_type="application/zip",
+            adding_headers={
+                "location": "https://codeload.github.com/chardet/chardet/zip/tags/3.0.4",
+            },
+        )
+
+        # !! v3.0.4.zip
+        responses.add(
+            responses.HEAD,
+            url="https://github.com/chardet/chardet/archive/tags/v3.0.4.zip",
+            status=302,
+            content_type="application/zip",
+            headers={
+                "content-disposition": "attachment; filename=chardet-3.0.4.zip",
+                "content-length": "98765",
+            },
         )
 
         responses.add(
             responses.HEAD,
-            # url="https://pypi.org/pypi/chardet/3.0.4/json",
             url="https://codeload.github.com/chardet/chardet/zip/tags/3.0.4",
-            body="""
-            """,
             status=200,
-            content_type="application/json",
+            content_type="application/zip",
+            headers={
+                "content-disposition": "attachment; filename=chardet-3.0.4.zip",
+                "content-length": "98765",
+            },
         )
 
         out = self.capture_stdout(sut.run, args)
@@ -551,4 +566,4 @@ class TestGetDependenciesPython(TestBase):
 
 if __name__ == "__main__":
     APP = TestGetDependenciesPython()
-    APP.test_process_poetry_1_8_3_lock()
+    APP.test_get_metadata()

@@ -1,0 +1,18 @@
+{
+  "Components": [
+    {
+      "component": {
+        "Name": "tomli",
+        "Version": "2.0.1",
+        "Language": "Go",
+        "SourceFileUrl": "https://somewhere/tomli.zip",
+        "SourceFile": "tomli.zip",
+        "BinaryFile": "tomli.whl",
+        "RepositoryType": "package-url",
+        "RepositoryId": "pkg:pypi/tomli@99.99.99",
+        "Sw360Id": "007"
+      },
+      "Mode": "add"
+    }
+  ]
+}
