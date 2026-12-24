@@ -73,7 +73,7 @@ jobs:
         cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
 
     - name: Create test coverage badge
-      uses: gaelgirodon/ci-badges-action@563f6e468ff1ef7c4aca7dedc96273b4f73e23b7  # v1
+      uses: gaelgirodon/ci-badges-action@07a65145ff9feb271f426865f940977a94578ad4  # v1
       with:
         gist-id: c8f15831ecdcf6e86ab2b69cbb2d4f89
         token: ${{ secrets.GIST_TOKEN }}
