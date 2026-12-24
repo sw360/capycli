@@ -11,6 +11,7 @@
 * Add license from package-lock.json (if it exists) to the SBOM.
 * Have far more CI scripts.
 * Update dependencies.
+* New dependency detection got go `getdependencies go`.
 
 ## 2.13.0
 
