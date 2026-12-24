@@ -67,16 +67,16 @@ include = [
 
 [tool.poetry.group.dev.dependencies]
 coverage = "^7.6"
-responses = "^0.25.0"
-pytest = "^8.3.0"
-cli-test-helpers = "^3.1.0"
-isort = "^5.12.0"
-mypy = "^1.8.0"
+responses = "^0.26.3"
+pytest = "^9.2.0"
+cli-test-helpers = "^4.2.0"
+isort = "^9.0.2"
+mypy = "^2.5.0"
 types-colorama = "^0.4.15.12"
 types-urllib3 = "^1.26.25.14"
 types-openpyxl = "^3.1.0.32"
 types-python-dateutil = "^2.8.19.14"
-types-requests = "2.31.0.6"  # this is the last version that uses urllib3 < 2
+types-requests = "2.33.0.20261030"  # this is the last version that uses urllib3 < 2
 types-beautifulsoup4 = "^4.12.0.20240106"
 codespell = "^2.2.6"
 pyinstaller = "^6.17.0"
