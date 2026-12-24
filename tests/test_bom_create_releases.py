@@ -458,7 +458,7 @@ class TestBomCreate:
         )
         CycloneDxSupport.update_or_set_property(item, CycloneDxSupport.CDX_PROP_COMPONENT_ID, "06a6e5")
         self.app.update_component(item, "123", component_data)
-        captured = self.capsys.readouterr() 
+        captured = self.capsys.readouterr()
         assert "differs from BOM id" in captured.out
 
         component_data["externalIds"]["package-url"] = ('['
