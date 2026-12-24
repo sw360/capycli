@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (c) 2018-2026 Siemens
+# SPDX-License-Identifier: MIT
+
 # https://pypi.org/project/sortedcontainers/
 # https://github.com/grantjenks/python-sortedcontainers
 
