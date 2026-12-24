@@ -67,10 +67,10 @@ include = [
 
 [tool.poetry.group.dev.dependencies]
 coverage = "^7.6"
-responses = "^0.25.0"
-pytest = "^8.3.0"
-cli-test-helpers = "^3.1.0"
-isort = "^5.12.0"
+responses = "^0.26.3"
+pytest = "^9.2.0"
+cli-test-helpers = "^4.2.0"
+isort = "^9.0.2"
 mypy = ">=1.8.0"
 types-colorama = "^0.4.15.12"
 types-openpyxl = "^3.1.0.32"
