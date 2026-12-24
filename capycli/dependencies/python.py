@@ -572,7 +572,7 @@ class GetPythonDependencies(capycli.common.script_base.ScriptBase):
             entry = LockFileEntry(name, version, description, [], [], False)
             if "files" in package:
                 # poetry.lock version 2.x
-                package_files = package["files"] \
+                package_files: Any = package["files"] \
                     if poetry_lock_version >= (2,) \
                     else poetry_lock_metadata["files"][package["name"]]
                 for file_metadata in package_files:

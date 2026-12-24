@@ -33,12 +33,12 @@ class GetJavaMavenPomDependencies(capycli.common.script_base.ScriptBase):
     and create a bill of material JSON file.
     """
     def parse_xmlns(self, file: str) -> ET.ElementTree:
-        events = "start", "start-ns"
+        events: list[str] = ["start", "start-ns"]
 
         root = None
         ns_map = []
 
-        for event, elem in ET.iterparse(file, events):
+        for event, elem in ET.iterparse(file, events):  # type: ignore[arg-type]
 
             if event == "start-ns":
                 ns_map.append(elem)
@@ -47,7 +47,7 @@ class GetJavaMavenPomDependencies(capycli.common.script_base.ScriptBase):
                 if root is None:
                     root = elem
                 for prefix, uri in ns_map:
-                    elem.set("xmlns:" + prefix, uri)  # type: ignore
+                    elem.set("xmlns:" + prefix, uri)
                 ns_map = []
 
         return ET.ElementTree(root)

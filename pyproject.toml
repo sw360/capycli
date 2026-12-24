@@ -71,7 +71,7 @@ responses = "^0.25.0"
 pytest = "^8.3.0"
 cli-test-helpers = "^3.1.0"
 isort = "^5.12.0"
-mypy = "^1.8.0"
+mypy = ">=1.8.0"
 types-colorama = "^0.4.15.12"
 types-openpyxl = "^3.1.0.32"
 types-python-dateutil = "^2.8.19.14"
@@ -97,6 +97,7 @@ filterwarnings = [
 ]
 
 [tool.mypy]
+mypy_path = "stubs"
 exclude = [
     "/tests",
 ]
@@ -124,7 +125,7 @@ no_implicit_reexport        = true
 
 [tool.codespell]
 skip = "./htmlcov/*,./_internal_tests_/*,./__internal__/*,./tests/fixtures/*,*.svg,./capycli/data/granularity_list.csv,./ComponentCache.*,./build/*,./dist/*"
-ignore-words-list = "manuel, assertIn,datas"
+ignore-words-list = "manuel, assertIn,datas, THIRDPARTY"
 
 [tool.isort]
 known_first_party = ["capycli"]

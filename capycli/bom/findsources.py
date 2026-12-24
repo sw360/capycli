@@ -352,7 +352,9 @@ class FindSources(capycli.common.script_base.ScriptBase):
                 return ""
 
             soup = BeautifulSoup(pkg_go_page.text, 'html.parser')
-            link_repo = soup.find('div', class_='UnitMeta-repo').find('a').get("href")  # type: ignore
+            href = soup.find('div', class_='UnitMeta-repo').find('a').get("href")  # type: ignore
+            if isinstance(href, str):
+                link_repo = href
         except Exception as ex:
             print(
                 Fore.LIGHTYELLOW_EX +

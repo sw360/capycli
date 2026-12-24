@@ -101,6 +101,28 @@ class OctetJWK(AbstractJWKBase):
         ...
 
 
+def decode(
+    jwt: str,
+    key: Any = ...,
+    algorithms: Optional[Any] = None,
+    options: Optional[Dict[str, Any]] = None,
+    audience: Optional[Any] = None,
+    issuer: Optional[str] = None,
+    **kwargs: Any,
+) -> Dict[str, Any]:
+    ...
+
+
+def encode(
+    payload: Dict[str, Any],
+    key: Any = ...,
+    algorithm: str = "HS256",
+    headers: Optional[Dict[str, str]] = None,
+    **kwargs: Any,
+) -> str:
+    ...
+
+
 class JWT:
     def __init__(self) -> None:
         ...

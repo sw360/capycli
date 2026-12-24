@@ -811,7 +811,7 @@ class MapBom(capycli.common.script_base.ScriptBase):
                 self.releases = self.refresh_component_cache(cachefile, True)
 
             print_text("  Loading cache...")
-            self.releases = ComponentCacheManagement.read_component_cache(cachefile)
+            self.releases = ComponentCacheManagement.read_component_cache(cachefile) or []
             if self.releases:
                 print_text("  " + str(len(self.releases)) + " cached releases read from cache file.")
             else:

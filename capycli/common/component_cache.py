@@ -38,7 +38,7 @@ class ComponentCacheManagement():
             self.sw360_url: str = url
 
     @classmethod
-    def read_component_cache(cls, cachefile: str) -> List[Dict[str, Any]]:
+    def read_component_cache(cls, cachefile: str) -> Optional[List[Dict[str, Any]]]:
         """Read the cached list of SW360 releases"""
 
         """
@@ -116,7 +116,7 @@ class ComponentCacheManagement():
             self.old_releases = None
 
         if self.old_releases:
-            return len(self.old_releases)  # type: ignore  # code is used!
+            return len(self.old_releases)
         else:
             return 0
 

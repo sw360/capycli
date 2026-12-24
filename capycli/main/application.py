@@ -133,7 +133,7 @@ class Application(object):
 
         command: str
         if self.options:
-            command = self.options.command[0].lower()  # type: ignore  # code is used!
+            command = self.options.command[0].lower()
         if command == "getdependencies":
             handle_dependencies.run_dependency_command(self.options)
         elif command == "bom":
