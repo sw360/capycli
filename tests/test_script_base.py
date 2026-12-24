@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------------------
-# Copyright (c) 2024-2025 Siemens
+# Copyright (c) 2024-2026 Siemens
 # All Rights Reserved.
 # Author: thomas.graf@siemens.com
 #
@@ -113,7 +113,7 @@ class TestScriptBase(TestBase):
 
     def add_keycloak_response(self) -> None:
         """Add response for the Keycloak token endpoint."""
-        token = jwt.encode({"exp": int(time.time()) + 3600, "scope": "READ"}, "secret")  # type: ignore
+        token = jwt.encode({"exp": int(time.time()) + 3600, "scope": "READ"}, "secret")
         responses.add(
             responses.POST,
             url=self.MYURL + "kc/realms/sw360/protocol/openid-connect/token",

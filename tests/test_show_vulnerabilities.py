@@ -351,7 +351,7 @@ class TestShowSecurityVulnerability(TestBase):
         ret = sut.check_report_for_critical_findings(report, "6")
         self.assertFalse(ret)
 
-        report: Dict[str, Any] = {}
+        report = {}
         report["Vulnerabilities"] = []
         report["Vulnerabilities"].append({"priority": "0"})
         v: Dict[str, Any] = {}

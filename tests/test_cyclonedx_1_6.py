@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------------------
-# Copyright (c) 2024 Siemens
+# Copyright (c) 2024-2026 Siemens
 # All Rights Reserved.
 # Author: thomas.graf@siemens.com
 #
@@ -112,7 +112,7 @@ class TestCycloneDx_1_6(TestBasePytest):
         assert std.name == "standard-bom"
         assert std.version == "2.0.0"
         assert len(std.external_references) == 1
-        extref: ExternalReference = std.external_references[0]
+        extref = std.external_references[0]
         assert extref.type == ExternalReferenceType.WEBSITE
         assert extref.url.uri == "https://code.siemens.com/scpautomation/standard-bom"
 

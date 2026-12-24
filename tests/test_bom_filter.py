@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------------------
-# Copyright (c) 2022-23 Siemens
+# Copyright (c) 2022-2026 Siemens
 # All Rights Reserved.
 # Author: thomas.graf@siemens.com
 #
@@ -266,10 +266,10 @@ class TestBomFilter(TestBase):
         capycli.common.json_support.write_json_to_file(filter, filterfile_include)
 
         # create filter file that adds a single component
-        filter: Dict[str, Any] = {}
-        filter_entries: List[Dict[str, Any]] = []
-        filter_entry: Dict[str, Any] = {}
-        component: Dict[str, Any] = {}
+        filter = {}
+        filter_entries = []
+        filter_entry = {}
+        component = {}
         component["Name"] = "colora*"
         component["Version"] = "0.4.6"
         filter_entry["component"] = component
