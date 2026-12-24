@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (c) 2018-2026 Siemens
+# SPDX-License-Identifier: MIT
+
 from collections.abc import Callable
 from typing import Any
 from unittest.mock import MagicMock, patch

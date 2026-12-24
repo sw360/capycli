@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (c) 2018-2026 Siemens
+# SPDX-License-Identifier: MIT
+
 # https://github.com/GehirnInc/python-jwt
 
 from abc import ABC, abstractmethod
