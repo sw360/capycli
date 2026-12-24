@@ -5,7 +5,7 @@
 name = "capycli"
 version = "2.13.1"
 description = "CaPyCli - Clearing Automation Python Command Line Interface for SW360"
-readme="Readme.md"
+readme = "Readme.md"
 requires-python = ">=3.11,<3.16"
 license = "MIT"
 authors = [
@@ -22,6 +22,10 @@ classifiers = [
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "License :: OSI Approved :: MIT License",
 ]
 
@@ -122,3 +126,20 @@ no_implicit_reexport        = true
 [tool.codespell]
 skip = "./htmlcov/*,./_internal_tests_/*,./__internal__/*,./tests/fixtures/*,*.svg,./capycli/data/granularity_list.csv,./ComponentCache.*,./build/*,./dist/*"
 ignore-words-list = "manuel, assertIn,datas"
+
+[tool.isort]
+known_first_party = ["capycli"]
+skip_gitignore = true
+skip_glob = [
+    "build/*", "dist/*", "__pycache__", ".eggs", "*.egg-info*",
+    "*_cache", "*.cache",
+    ".git/*", ".tox/*", ".venv/*", "venv/*",
+    "_OLD/*", "_TEST/*",
+    "docs/*",
+]
+combine_as_imports = true
+default_section = "THIRDPARTY"
+ensure_newline_before_comments = true
+include_trailing_comma = true
+line_length = 120
+multi_line_output = 3
