@@ -1,7 +1,9 @@
 # -------------------------------------------------------------------------------
 # Copyright (c) 2026 ritusinhrathod2-svg
+# Copyright (c) 2026 Siemens
 # All Rights Reserved.
 # Author: ritusinhrathod2@gmail.com
+# Author: thomas.graf@siemens.com
 #
 # SPDX-License-Identifier: MIT
 # -------------------------------------------------------------------------------
@@ -15,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
 import requests
+from cyclonedx.contrib.license.factories import LicenseFactory
 from cyclonedx.model import ExternalReference, ExternalReferenceType, XsUri
 from cyclonedx.model.bom import Bom
 from cyclonedx.model.component import Component
@@ -22,6 +25,7 @@ from packageurl import PackageURL
 
 import capycli.common.script_base
 from capycli import get_logger
+from capycli.bom.findsources import FindSources
 from capycli.common.capycli_bom_support import SbomCreator, SbomWriter
 from capycli.common.print import print_red, print_text, print_yellow
 from capycli.dependencies.python import GetPythonDependencies
@@ -76,6 +80,7 @@ class GetGoDependencies(capycli.common.script_base.ScriptBase):
             LOG.debug(f"No metadata found for {cxcomp.name}, {cxcomp.version}")
             return
 
+        vcs = ""
         links = metadata.get("links", [])
         for link in links:
             label = link.get("label", "").upper()
@@ -91,6 +96,46 @@ class GetGoDependencies(capycli.common.script_base.ScriptBase):
                 cxcomp.external_references.add(
                     ExternalReference(type=ref_type, url=XsUri(url))
                 )
+                vcs = url
+
+        licenses = metadata.get("licenses", [])
+        for license_info in licenses:
+            license_factory = LicenseFactory()
+            cxcomp.licenses.add(license_factory.make_with_name(license_info))
+            LOG.debug("  got license")
+
+        # Extra for Go packages from golang.org/x
+        if vcs.startswith("https://go.googlesource.com/"):
+            # *guess* GitHub repository URL for golang.org/x packages
+            vcs = "https://github.com/golang/" + vcs[len("https://go.googlesource.com/"):]
+
+        # if we have a VCS URL *and* it points to a GitHub repository,
+        # try to find the source code URL
+        source_url = ""
+        if vcs and FindSources.is_github_repo(vcs):
+            fs = FindSources()
+
+            # first try to guess the source code URL.
+            # this works for GitHub releases and does no require
+            # rate-limited GitHub API calls
+            source_url = fs.guess_source_code_url(vcs, version=version)
+            if source_url:
+                ext_ref = ExternalReference(
+                    type=ExternalReferenceType.SOURCE_DISTRIBUTION,
+                    url=XsUri(source_url))
+                cxcomp.external_references.add(ext_ref)
+                LOG.debug("  got GitHub source file url")
+            else:
+                # ok, guess does not help.
+                # Lets hope that the GitHub API can help us
+                # before we run into rate-limiting issues
+                source_url = fs.get_github_source_url(vcs, version=version)
+                if source_url:
+                    ext_ref = ExternalReference(
+                        type=ExternalReferenceType.SOURCE_DISTRIBUTION,
+                        url=XsUri(source_url))
+                    cxcomp.external_references.add(ext_ref)
+                    LOG.debug("  got GitHub source file url")
 
     def _strip_inline_comment(self, line: str) -> Tuple[str, bool]:
         """Strip inline // comments and detect // indirect marker."""
@@ -204,6 +249,13 @@ class GetGoDependencies(capycli.common.script_base.ScriptBase):
                 purl=purl,
                 bom_ref=purl.to_string(),
             )
+
+            # for Go modules, add a website external reference based on the module name
+            ext_ref = ExternalReference(
+                type=ExternalReferenceType.WEBSITE,
+                url=XsUri(f"https://{mod.name}"))
+            cxcomp.external_references.add(ext_ref)
+
             if search_meta_data:
                 self.add_meta_data_to_bomitem(cxcomp)
             components.append(cxcomp)

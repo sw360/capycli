@@ -131,7 +131,7 @@ require github.com/gin-gonic/gin v1.9.1
 
             components = list(bom.components)
             self.assertEqual(len(components), 1)
-            self.assertEqual(len(components[0].external_references), 2)
+            self.assertEqual(len(components[0].external_references), 3)
 
     @patch("sys.exit")
     def test_missing_go_mod_exits(self, mock_exit: unittest.mock.MagicMock) -> None:
