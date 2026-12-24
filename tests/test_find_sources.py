@@ -945,19 +945,18 @@ class TestFindSources(TestBase):
         responses.add(
             responses.HEAD,
             url="https://github.com/chardet/chardet/archive/tags/3.0.4.zip",
-            body="""
-            """,
             status=200,
-            content_type="application/json",
+            content_type="application/zip",
+            headers={
+                "content-disposition": "attachment; filename=chardet-3.0.4.zip",
+                "content-length": "98765",
+            },
         )
 
         responses.add(
             responses.HEAD,
             url="https://github.com/chardet/chardet/archive/tags/xxx.zip",
-            body="""
-            """,
             status=404,
-            content_type="application/json",
         )
 
         actual = FindSources.does_url_exist("https://github.com/chardet/chardet/archive/tags/3.0.4.zip")
@@ -980,32 +979,33 @@ class TestFindSources(TestBase):
 
         responses.add(
             responses.HEAD,
-            url="https://github.com/chardet/archive/tags/3.0.4.zip",
-            body="""
-            """,
+            url="https://github.com/chardet/chardet/archive/tags/7.8.0.zip",
             status=200,
-            content_type="application/json",
+            content_type="application/zip",
+            headers={
+                "content-disposition": "attachment; filename=chardet-7.8.0.zip",
+                "content-length": "123456",
+            },
         )
 
-        actual = fs.guess_source_code_url("https://github.com/chardet", "3.0.4")
-        self.assertEqual(actual, "https://github.com/chardet/archive/tags/3.0.4.zip")
+        actual = fs.guess_source_code_url("https://github.com/chardet/chardet", "7.8.0")
+        self.assertEqual(actual, "https://github.com/chardet/chardet/archive/tags/7.8.0.zip")
 
         responses.add(
             responses.HEAD,
             url="https://github.com/chardet/archive/tags/3.0.4.zip",
-            body="""
-            """,
             status=404,
-            content_type="application/json",
         )
 
         responses.add(
             responses.HEAD,
             url="https://github.com/chardet/archive/tags/v3.0.4.zip",
-            body="""
-            """,
             status=200,
-            content_type="application/json",
+            content_type="application/zip",
+            headers={
+                "content-disposition": "attachment; filename=chardet-3.0.4.zip",
+                "content-length": "98765",
+            },
         )
 
         actual = fs.guess_source_code_url("https://github.com/chardet.git", "3.0.4")
@@ -1016,10 +1016,7 @@ class TestFindSources(TestBase):
         responses.add(
             responses.HEAD,
             url="https://github.com/chardet/chardet/archive/tags/xxx.zip",
-            body="""
-            """,
             status=404,
-            content_type="application/json",
         )
 
         fs = FindSources()
@@ -1029,20 +1026,19 @@ class TestFindSources(TestBase):
         responses.add(
             responses.HEAD,
             url="https://github.com/chardet/chardet/archive/tags/3.0.4.zip",
-            body="""
-            """,
             status=302,
-            content_type="application/json",
             adding_headers={"location": "https://codeload.github.com/chardet/chardet/zip/tags/3.0.4"},
         )
 
         responses.add(
             responses.HEAD,
             url="https://codeload.github.com/chardet/chardet/zip/tags/3.0.4",
-            body="""
-            """,
             status=200,
-            content_type="application/json",
+            content_type="application/zip",
+            headers={
+                "content-disposition": "attachment; filename=chardet-3.0.4.zip",
+                "content-length": "98765",
+            },
         )
 
         actual = fs.is_sourcefile_accessible("https://github.com/chardet/chardet/archive/tags/3.0.4.zip")
@@ -1051,4 +1047,4 @@ class TestFindSources(TestBase):
 
 if __name__ == "__main__":
     APP = TestFindSources()
-    APP.test_is_sourcefile_accessible()
+    APP.test_guess_source_code_url()

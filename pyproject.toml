@@ -31,7 +31,7 @@ classifiers = [
 
 dependencies = [
     "colorama (>=0.4.3,<0.5.0)",
-    "requests (>=2.31.0,<3.0.0)",
+    "requests (>=2.33.0,<3.0.0)",
     "semver (==3.0.2)",
     "packageurl-python (>=0.16.0,<0.17.0)",
     "pyjwt (>=2.4.0,<3.0.0)",
@@ -73,10 +73,9 @@ cli-test-helpers = "^3.1.0"
 isort = "^5.12.0"
 mypy = "^1.8.0"
 types-colorama = "^0.4.15.12"
-types-urllib3 = "^1.26.25.14"
 types-openpyxl = "^3.1.0.32"
 types-python-dateutil = "^2.8.19.14"
-types-requests = "2.31.0.6"  # this is the last version that uses urllib3 < 2
+types-requests = "^2.33.0.6"
 types-beautifulsoup4 = "^4.12.0.20240106"
 codespell = "^2.2.6"
 pyinstaller = "^6.17.0"

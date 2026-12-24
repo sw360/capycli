@@ -138,7 +138,7 @@ class FindSources(capycli.common.script_base.ScriptBase):
     def is_sourcefile_accessible(self, sourcefile_url: str) -> bool:
         """Check if the URL is accessible."""
         try:
-            response = requests.head(sourcefile_url, allow_redirects=True)
+            response = requests.head(sourcefile_url, allow_redirects=True, timeout=10)
             if not response.ok:
                 return False
 
@@ -154,8 +154,9 @@ class FindSources(capycli.common.script_base.ScriptBase):
 
             if response.status_code == 200:  # OK
                 return True
-        except Exception:
+        except Exception as e:
             # any exception
+            LOG.debug(f"  Exception occurred while checking URL {sourcefile_url}: {e}")
             return False
 
         return False
