@@ -1,11 +1,11 @@
 ﻿# ------------------------------------------------
 # Run quality checks
 
-# SPDX-FileCopyrightText: (c) 2018-2023 Siemens
+# SPDX-FileCopyrightText: (c) 2018-2026 Siemens
 # SPDX-License-Identifier: MIT
 # ------------------------------------------------
 
-# 2024-05-11, T. Graf
+# 2026-12-24, T. Graf
 
 Write-Host "flake8 ..."
 poetry run flake8
@@ -22,6 +22,9 @@ poetry run mypy .
 
 Write-Host "codespell ..."
 poetry run codespell .
+
+Write-Host "REUSE ..."
+reuse lint
 
 Write-Host "Done."
 

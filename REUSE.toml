@@ -1,0 +1,76 @@
+version = 1
+SPDX-PackageName = "clearingautomation"
+SPDX-PackageSupplier = "T. Graf"
+SPDX-PackageDownloadLocation = "https://github.com/sw360/capycli"
+
+[[annotations]]
+path = [".gitignore", "README.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2023 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "SBOM/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2023 Siemens"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "tests/**.json"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2023 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "tests/**.xml"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2023 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "tests/fixtures/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2023 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["capycli/data/granularity_list.csv", "capycli/data/component_checks.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2026 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["Legacy/code.siemens.com-gitlab-ci.yml.txt", "Legacy/Pipfile.lock"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2023 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "images/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["CODEOWNERS", "poetry.lock"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["AGENTS.md", ".github/agents/**.md", ".github/copilot-instructions.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2026 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["CITATION.cff", "FAQ.md", "SECURITY.md", "requirements.txt"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2026 Siemens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "capycli/data/siemens_component_checks.json"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018-2026 Siemens"
+SPDX-License-Identifier = "MIT"
