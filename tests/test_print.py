@@ -10,13 +10,7 @@ import unittest
 from io import StringIO
 from unittest.mock import patch
 
-from capycli.common.print import (
-    _get_debug_prefix,
-    print_green,
-    print_red,
-    print_text,
-    print_yellow,
-)
+from capycli.common.print import _get_debug_prefix, print_green, print_red, print_text, print_yellow
 
 
 class TestGetDebugPrefix(unittest.TestCase):

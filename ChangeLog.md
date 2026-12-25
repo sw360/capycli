@@ -9,6 +9,8 @@
 
 * have AI generated unit tests for script_support.py, html_support.py, json_support.py,
   file_support.py, and print.py.
+* mypy updated to verison 2.50 and many more fixes because of that.
+* dependabot support added.
 
 ## 2.13.1
 
