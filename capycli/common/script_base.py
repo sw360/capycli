@@ -138,7 +138,7 @@ class ScriptBase:
 
         print_text("  Analyzing token...")
         try:
-            # alg = RS256
+            # alg = HS256
             decoded = jwt.decode(token, algorithms=["HS256"], options={"verify_signature": False})
             if "scope" in decoded:
                 scope = str(decoded["scope"])
