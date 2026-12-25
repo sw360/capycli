@@ -27,7 +27,7 @@ def print_red(*args: Any, **kwargs: Any) -> None:
     # Fore.LIGHTRED_EX = \x1b[91m
     # Style.RESET_ALL = \x1b[0m
     # For whatever reason the colorama constants do not work here, so we use the escape codes directly.
-    if capycli.is_are_unit_test_running():
+    if capycli.is_a_unit_test_running():
         # During unit tests, we do not want to have the color codes in the output, as they make it harder
         # to read and assert the output.
         print(*args, **kwargs)
@@ -37,12 +37,12 @@ def print_red(*args: Any, **kwargs: Any) -> None:
 
 
 def print_yellow(*args: Any, **kwargs: Any) -> None:
-    """Print the given text in red color."""
+    """Print the given text in yellow color."""
     if capycli.is_debug_logging_enabled():
         print(_get_debug_prefix(), end="")
     # Fore.LIGHTYELLOW_EX = \x1b[93m
     # For whatever reason the colorama constants do not work here, so we use the escape codes directly.
-    if capycli.is_are_unit_test_running():
+    if capycli.is_a_unit_test_running():
         # During unit tests, we do not want to have the color codes in the output, as they make it harder
         # to read and assert the output.
         print(*args, **kwargs)
@@ -52,12 +52,12 @@ def print_yellow(*args: Any, **kwargs: Any) -> None:
 
 
 def print_green(*args: Any, **kwargs: Any) -> None:
-    """Print the given text in red color."""
+    """Print the given text in green color."""
     if capycli.is_debug_logging_enabled():
         print(_get_debug_prefix(), end="")
     # Fore.LIGHTGREEN_EX = \x1b[92m
     # For whatever reason the colorama constants do not work here, so we use the escape codes directly.
-    if capycli.is_are_unit_test_running():
+    if capycli.is_a_unit_test_running():
         # During unit tests, we do not want to have the color codes in the output, as they make it harder
         # to read and assert the output.
         print(*args, **kwargs)

@@ -27,7 +27,7 @@ LOG = capycli.get_logger(__name__)
 DEBUG_LOGGING = False
 
 
-class Application(object):
+class Application:
     def __init__(self, program: str = "CaPyCli", version: str = capycli.get_app_version()) -> None:
         """Initialize our application."""
 

@@ -32,7 +32,7 @@ def is_debug_logging_enabled() -> bool:
     return VERBOSITY_LEVEL > 1
 
 
-def is_are_unit_test_running() -> bool:
+def is_a_unit_test_running() -> bool:
     return "PYTEST_CURRENT_TEST" in os.environ
 
 
