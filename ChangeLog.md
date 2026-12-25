@@ -5,6 +5,11 @@
 
 # CaPyCli - Clearing Automation Python Command Line Tool for SW360
 
+## NEXT
+
+* have AI generated unit tests for script_support.py, html_support.py, json_support.py,
+  file_support.py, and print.py.
+
 ## 2.13.1
 
 * Fixed hash calculation for JavaScript dependencies in SBOMs.
