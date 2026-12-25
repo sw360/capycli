@@ -118,7 +118,7 @@ class BomDownloadSources(capycli.common.script_base.ScriptBase):
             if source_url:
                 filename_hint = CycloneDxSupport.get_property_value(
                     component, CycloneDxSupport.CDX_PROP_FILENAME)
-                result = self.download_source_file(source_url._uri, source_folder,
+                result = self.download_source_file(str(source_url), source_folder,
                                                    filename_hint=filename_hint)
             else:
                 result = None

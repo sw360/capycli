@@ -14,7 +14,6 @@ import os
 import sys
 from typing import Any
 
-from cyclonedx.model import XsUri
 from cyclonedx.model.bom import Bom
 from cyclonedx.model.component import Component
 from cyclonedx.model.license import DisjunctiveLicense, LicenseExpression
@@ -84,11 +83,10 @@ class ShowBom(capycli.common.script_base.ScriptBase):
                 if sw360id:
                     print_text("    SW360 id:" + sw360id)
 
-                download_url: XsUri
                 download_url = CycloneDxSupport.get_ext_ref_source_url(bomitem)
                 if download_url:
-                    print_text("    download URL: " + download_url.uri)
-                    if not BomDownloadSources.is_good_source_file(download_url.uri):
+                    print_text("    download URL: " + str(download_url))
+                    if not BomDownloadSources.is_good_source_file(str(download_url)):
                         print_yellow("    Download file seems not to be a valid source file!")
                         self.has_error = True
                 else:

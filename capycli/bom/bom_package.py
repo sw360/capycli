@@ -62,7 +62,7 @@ class BomPackage(capycli.common.script_base.ScriptBase):
             # download source file
             source_url = CycloneDxSupport.get_ext_ref_source_url(component)
             if source_url:
-                result = BomDownloadSources.download_source_file(source_url._uri, target_folder)
+                result = BomDownloadSources.download_source_file(str(source_url), target_folder)
             else:
                 result = None
                 print_red("    No source URL specified!")
@@ -100,7 +100,7 @@ class BomPackage(capycli.common.script_base.ScriptBase):
             # download binary file
             binary_url = CycloneDxSupport.get_ext_ref_binary_url(component)
             if binary_url:
-                result = BomDownloadSources.download_source_file(binary_url._uri, target_folder, is_binary=True)
+                result = BomDownloadSources.download_source_file(str(binary_url), target_folder, is_binary=True)
             else:
                 result = None
                 print_yellow("    No binary URL specified!")

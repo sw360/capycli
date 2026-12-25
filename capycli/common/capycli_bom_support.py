@@ -116,30 +116,44 @@ class CycloneDxSupport():
         return ""
 
     @staticmethod
-    def get_ext_ref(comp: Component, type: ExternalReferenceType, comment: str) -> Optional[ExternalReference]:
+    def _strip_file_uri(url: str) -> str:
+        """Strip file:// prefix from a URL, returning the local path."""
+        if url.startswith("file:///"):
+            return url[8:]
+        if url.startswith("file://"):
+            return url[7:]
+        return url
+
+    @staticmethod
+    def _get_file_hash(comp: Component, ref_type: ExternalReferenceType,
+                       comment: str) -> str:
+        """Return the SHA-1 hash of the matching external reference."""
+        ext_ref = CycloneDxSupport.get_ext_ref(comp, ref_type, comment)
+        if ext_ref:
+            for h in ext_ref.hashes:
+                if h.alg == HashAlgorithm.SHA_1:
+                    return str(h.content)
+        return ""
+
+    @staticmethod
+    def get_ext_ref(comp: Component, ref_type: ExternalReferenceType,
+                    comment: str = "") -> Optional[ExternalReference]:
+        """Return the first external reference matching type and optional comment."""
         for ext_ref in comp.external_references:
             if comment:
-                if (ext_ref.type == type) and (ext_ref.comment == comment):
+                if ext_ref.type == ref_type and ext_ref.comment == comment:
                     return ext_ref
             else:
-                if ext_ref.type == type:
+                if ext_ref.type == ref_type:
                     return ext_ref
-
         return None
 
     @staticmethod
-    def set_ext_ref(comp: Component, type: ExternalReferenceType, comment: str, value: str,
-                    hash_algo: str = "", hash: str = "") -> None:
-        if isinstance(value, XsUri):
-            ext_ref = ExternalReference(
-                type=type,
-                url=value,
-                comment=comment)
-        else:
-            ext_ref = ExternalReference(
-                type=type,
-                url=XsUri(value),
-                comment=comment)
+    def set_ext_ref(comp: Component, ref_type: ExternalReferenceType, comment: str,
+                    value: Union[XsUri, str], hash_algo: str = "", hash: str = "") -> None:
+        """Add a new external reference to the component."""
+        url = value if isinstance(value, XsUri) else XsUri(value)
+        ext_ref = ExternalReference(type=ref_type, url=url, comment=comment)
 
         if hash_algo and hash:
             ext_ref.hashes.add(HashType(
@@ -149,153 +163,101 @@ class CycloneDxSupport():
         comp.external_references.add(ext_ref)
 
     @staticmethod
-    def update_or_set_ext_ref(comp: Component, type: ExternalReferenceType, comment: str, value: str) -> None:
-        ext_ref = None
-        for er in comp.external_references:
-            if comment:
-                if (er.type == type) and (er.comment == comment):
-                    ext_ref = er
-                    break
-            else:
-                if er.type == type:
-                    ext_ref = er
-                    break
+    def update_or_set_ext_ref(comp: Component, ref_type: ExternalReferenceType,
+                              comment: str, value: Union[XsUri, str]) -> None:
+        """Update an existing external reference or create a new one."""
+        ext_ref = CycloneDxSupport.get_ext_ref(comp, ref_type, comment)
 
         if ext_ref:
-            if isinstance(value, XsUri):
-                ext_ref.url = value
-            else:
-                ext_ref.url = XsUri(value)
+            ext_ref.url = value if isinstance(value, XsUri) else XsUri(value)
         else:
-            if comment:
-                CycloneDxSupport.set_ext_ref(comp, type, comment, value)
-            else:
-                CycloneDxSupport.set_ext_ref(comp, type, "", value)
+            CycloneDxSupport.set_ext_ref(comp, ref_type, comment, value)
 
     @staticmethod
     def have_relative_ext_ref_path(ext_ref: ExternalReference, rel_to: str) -> str:
-        if isinstance(ext_ref.url, str):
-            check_val = ext_ref.url._uri
-            if check_val.startswith("file:///"):
-                check_val = check_val[8:]
-            bip = pathlib.PurePath(check_val)
-        else:
-            check_val = ext_ref.url._uri
-            if check_val.startswith("file:///"):
-                check_val = check_val[8:]
-            bip = pathlib.PurePath(check_val)
-        file = bip.as_posix()
-        if os.path.isfile(file):
+        """Convert an external reference's file URL to a relative path."""
+        check_val = CycloneDxSupport._strip_file_uri(ext_ref.url._uri)
+        bip = pathlib.PurePath(check_val)
+        if os.path.isfile(bip.as_posix()):
             ext_ref.url = XsUri("file:///" + bip.relative_to(rel_to).as_posix())
         return bip.name
 
     @staticmethod
-    def get_ext_ref_by_comment(comp: Component, comment: str) -> Any:
+    def get_ext_ref_by_comment(comp: Component, comment: str) -> str:
+        """Return the URL of the external reference with the given comment."""
         for ext_ref in comp.external_references:
             if ext_ref.comment == comment:
-                return ext_ref.url
-
+                return str(ext_ref.url)
         return ""
 
     @staticmethod
-    def get_ext_ref_website(comp: Component) -> Any:
-        for ext_ref in comp.external_references:
-            if ext_ref.type == ExternalReferenceType.WEBSITE:
-                return ext_ref.url
+    def get_ext_ref_website(comp: Component) -> str:
+        """Return the website URL of the component."""
+        ext_ref = CycloneDxSupport.get_ext_ref(comp, ExternalReferenceType.WEBSITE)
+        return str(ext_ref.url) if ext_ref else ""
 
+    @staticmethod
+    def get_ext_ref_repository(comp: Component) -> str:
+        """Return the VCS repository URL of the component."""
+        ext_ref = CycloneDxSupport.get_ext_ref(comp, ExternalReferenceType.VCS)
+        return str(ext_ref.url) if ext_ref else ""
+
+    @staticmethod
+    def get_ext_ref_source_code_url(comp: Component) -> str:
+        """Return the distribution URL with no comment (source code URL)."""
+        for ext_ref in comp.external_references:
+            if ext_ref.type == ExternalReferenceType.DISTRIBUTION \
+                    and ext_ref.comment is None:
+                return str(ext_ref.url)
         return ""
 
     @staticmethod
-    def get_ext_ref_repository(comp: Component) -> Any:
+    def get_ext_ref_source_url(comp: Component) -> Union[XsUri, str]:
+        """Return the source archive download URL (CycloneDX 1.6+ or legacy)."""
         for ext_ref in comp.external_references:
-            if ext_ref.type == ExternalReferenceType.VCS:
+            if ext_ref.type == ExternalReferenceType.SOURCE_DISTRIBUTION:
                 return ext_ref.url
-
-        return ""
-
-    @staticmethod
-    def get_ext_ref_source_code_url(comp: Component) -> Any:
-        for ext_ref in comp.external_references:
-            if (ext_ref.type == ExternalReferenceType.DISTRIBUTION) \
-                    and (ext_ref.comment is None):
+            if ext_ref.type == ExternalReferenceType.DISTRIBUTION \
+                    and ext_ref.comment == "source archive (download location)":
                 return ext_ref.url
-
-        return ""
-
-    @staticmethod
-    def get_ext_ref_source_url(comp: Component) -> Any:
-        for ext_ref in comp.external_references:
-            # new for CyCloneDX 1.6
-            if (ext_ref.type == ExternalReferenceType.SOURCE_DISTRIBUTION):
-                return ext_ref.url
-
-            # legacy
-            if (ext_ref.type == ExternalReferenceType.DISTRIBUTION) \
-                    and (ext_ref.comment == "source archive (download location)"):
-                return ext_ref.url
-
         return ""
 
     @staticmethod
     def get_ext_ref_source_file(comp: Component) -> str:
-        for ext_ref in comp.external_references:
-            if (ext_ref.type == ExternalReferenceType.DISTRIBUTION) \
-                    and (ext_ref.comment == CaPyCliBom.SOURCE_FILE_COMMENT):
-                url = str(ext_ref.url)
-                if url.startswith("file:///"):
-                    return url[8:]
-                elif url.startswith("file://"):
-                    return url[7:]
-                else:
-                    return url
-
+        """Return the local path of the source archive file."""
+        ext_ref = CycloneDxSupport.get_ext_ref(
+            comp, ExternalReferenceType.DISTRIBUTION, CaPyCliBom.SOURCE_FILE_COMMENT)
+        if ext_ref:
+            return CycloneDxSupport._strip_file_uri(str(ext_ref.url))
         return ""
 
     @staticmethod
-    def get_ext_ref_binary_url(comp: Component) -> Any:
-        for ext_ref in comp.external_references:
-            if (ext_ref.type == ExternalReferenceType.DISTRIBUTION) \
-                    and (ext_ref.comment == CaPyCliBom.BINARY_URL_COMMENT):
-                return ext_ref.url
-
-        return ""
+    def get_ext_ref_binary_url(comp: Component) -> Union[XsUri, str]:
+        """Return the binary download URL."""
+        ext_ref = CycloneDxSupport.get_ext_ref(
+            comp, ExternalReferenceType.DISTRIBUTION, CaPyCliBom.BINARY_URL_COMMENT)
+        return ext_ref.url if ext_ref else ""
 
     @staticmethod
     def get_ext_ref_binary_file(comp: Component) -> str:
-        for ext_ref in comp.external_references:
-            if (ext_ref.type == ExternalReferenceType.DISTRIBUTION) \
-                    and (ext_ref.comment == CaPyCliBom.BINARY_FILE_COMMENT):
-                url = str(ext_ref.url)
-                if url.startswith("file:///"):
-                    return url[8:]
-                elif url.startswith("file://"):
-                    return url[7:]
-                else:
-                    return url
-
+        """Return the local path of the binary file."""
+        ext_ref = CycloneDxSupport.get_ext_ref(
+            comp, ExternalReferenceType.DISTRIBUTION, CaPyCliBom.BINARY_FILE_COMMENT)
+        if ext_ref:
+            return CycloneDxSupport._strip_file_uri(str(ext_ref.url))
         return ""
 
     @staticmethod
-    def get_source_file_hash(comp: Component) -> Any:
-        for ext_ref in comp.external_references:
-            if (ext_ref.type == ExternalReferenceType.DISTRIBUTION) \
-                    and (ext_ref.comment == CaPyCliBom.SOURCE_FILE_COMMENT):
-                for hash in ext_ref.hashes:
-                    if hash.alg == HashAlgorithm.SHA_1:
-                        return hash.content
-
-        return ""
+    def get_source_file_hash(comp: Component) -> str:
+        """Return the SHA-1 hash of the source file."""
+        return CycloneDxSupport._get_file_hash(
+            comp, ExternalReferenceType.DISTRIBUTION, CaPyCliBom.SOURCE_FILE_COMMENT)
 
     @staticmethod
-    def get_binary_file_hash(comp: Component) -> Any:
-        for ext_ref in comp.external_references:
-            if (ext_ref.type == ExternalReferenceType.DISTRIBUTION) \
-                    and (ext_ref.comment == CaPyCliBom.BINARY_FILE_COMMENT):
-                for hash in ext_ref.hashes:
-                    if hash.alg == HashAlgorithm.SHA_1:
-                        return hash.content
-
-        return ""
+    def get_binary_file_hash(comp: Component) -> str:
+        """Return the SHA-1 hash of the binary file."""
+        return CycloneDxSupport._get_file_hash(
+            comp, ExternalReferenceType.DISTRIBUTION, CaPyCliBom.BINARY_FILE_COMMENT)
 
 
 class SbomCreator():
