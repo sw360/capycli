@@ -458,14 +458,14 @@ class TestBomCreate:
         )
         CycloneDxSupport.update_or_set_property(item, CycloneDxSupport.CDX_PROP_COMPONENT_ID, "06a6e5")
         self.app.update_component(item, "123", component_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM id" in captured.out
 
         component_data["externalIds"]["package-url"] = ('['
                                                         '"pkg:deb/ubuntu/activemodel?arch=source",'
                                                         '"pkg:deb/debian/activemodel?arch=source"]')
         self.app.update_component(item, "123", component_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM id" not in captured.out
         assert "WARNING" not in captured.out
 
@@ -513,7 +513,7 @@ class TestBomCreate:
         if release:
             assert release["_links"]["self"]["href"].endswith("06a6e7")
 
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "Error" not in captured.out
         assert captured.err == ""
 
@@ -550,7 +550,7 @@ class TestBomCreate:
         if release:
             assert release["_links"]["self"]["href"].endswith("06a6e7")
 
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         print(captured.out)
         assert "Error" not in captured.out
         assert captured.err == ""
@@ -571,7 +571,7 @@ class TestBomCreate:
             self.app.update_release(item, release)
             assert release["_links"]["self"]["href"].endswith("06a6e7")
 
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         # assert "File not found" in captured.out
         assert captured.err == ""
 
@@ -608,7 +608,7 @@ class TestBomCreate:
         self.app.upload_file(item, {}, "06a6e7", "SOURCE", "testcomment")
 
         assert len(responses.calls) == 4
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "Error" not in captured.out
         assert captured.err == ""
 
@@ -635,7 +635,7 @@ class TestBomCreate:
             item2, ExternalReferenceType.SOURCE_DISTRIBUTION,
             "new_url", "https://github.com/babel/babel/archive/refs/tags/v7.16.0.zip")
         self.app.upload_file(item2, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert len(responses.calls) == 2
         assert "Error" not in captured.out
         assert captured.err == ""
@@ -679,7 +679,7 @@ class TestBomCreate:
         self.app.upload_file(item, {}, "06a6e7", "SOURCE_SELF", "")
 
         assert len(responses.calls) == 3
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "Error" not in captured.out
         assert "not found" not in captured.out
         assert captured.err == ""
@@ -705,7 +705,7 @@ class TestBomCreate:
             "new_url", "babel.git")
 
         self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert len(responses.calls) == 0
         assert "WARNING: resetting filename to prevent uploading .git file" in captured.out
         assert captured.err == ""
@@ -734,7 +734,7 @@ class TestBomCreate:
             CaPyCliBom.BINARY_FILE_COMMENT, "babel.git")
 
         self.app.upload_file(item, {}, "06a6e7", "BINARY", "")
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert len(responses.calls) == 2
         assert "WARNING: resetting filename to prevent uploading .git file" not in captured.out
         assert captured.err == ""
@@ -774,7 +774,7 @@ class TestBomCreate:
         self.app.upload_file(item, {}, "06a6e7", "BINARY_SELF", "")
 
         assert len(responses.calls) == 2
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "Error" not in captured.out
         assert captured.err == ""
 
@@ -811,7 +811,7 @@ class TestBomCreate:
         self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
 
         assert len(responses.calls) == 2
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "Error" not in captured.out
         assert captured.err == ""
 
@@ -840,7 +840,7 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item2, ExternalReferenceType.SOURCE_DISTRIBUTION, "", "old_url")
         self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM URL" not in captured.out
 
         # existing URL differs from new URL
@@ -848,7 +848,7 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item2, ExternalReferenceType.SOURCE_DISTRIBUTION, "", "https://some.new/file.tar.gz")
         self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM URL" in captured.out
         assert len(responses.calls) == 0  # assure data in SW360 is not changed
 
@@ -905,7 +905,7 @@ class TestBomCreate:
             item2, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.BINARY_URL_COMMENT, "old_url")
         self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM URL" not in captured.out
 
         # existing URL differs from new URL
@@ -914,7 +914,7 @@ class TestBomCreate:
             item2, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.BINARY_URL_COMMENT, "new_url")
         self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM URL" not in captured.out
 
         # no existing URL, set new URL
@@ -963,25 +963,25 @@ class TestBomCreate:
             purl=PackageURL.from_string("pkg:deb/debian/bash@1.0%7E1")
         )
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM id" not in captured.out
 
         item.purl = PackageURL.from_string("pkg:deb/debian/bash@1.0~1")
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM id" not in captured.out
 
         # existing Id differs from new Id -> only warn
         item.purl = PackageURL.from_string("pkg:deb/debian/bash@2.0")
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM id" in captured.out
         assert item.purl.to_string() == "pkg:deb/debian/bash@2.0"
 
         # existing Id invalid
         release_data["externalIds"]["package-url"] = "pkg:something"  # invalid purl
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "differs from BOM id" in captured.out
         assert item.purl.to_string() == "pkg:deb/debian/bash@2.0"
 
@@ -1056,7 +1056,7 @@ class TestBomCreate:
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "adduser-3.118.zip")
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "different source attachment" not in captured.out
         assert len(responses.calls) == 1
 
@@ -1078,7 +1078,7 @@ class TestBomCreate:
             content="456"))
         item.external_references.add(extref)
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "different hash for source attachment" in captured.out
         assert len(responses.calls) == 2
 
@@ -1088,7 +1088,7 @@ class TestBomCreate:
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "Readme.md")
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "different source attachment" in captured.out
         assert len(responses.calls) == 3
 
@@ -1136,7 +1136,7 @@ class TestBomCreate:
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "Readme.md")
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "different source attachment" not in captured.out
         assert len(responses.calls) == 2
 
@@ -1168,7 +1168,7 @@ class TestBomCreate:
             item, ExternalReferenceType.SOURCE_DISTRIBUTION,
             "new_url", "https://github.com/babel/babel/archive/refs/tags/v7.16.0.zip")
         self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert "different source attachment" in captured.out
 
         # currently, upload_file() will do nothing if *any* source attachment exists,
@@ -1199,7 +1199,7 @@ class TestBomCreate:
             item, CycloneDxSupport.CDX_PROP_FILENAME, "mycomp-2.3.4.zip")
 
         self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert len(responses.calls) == 2
         assert "Error" not in captured.out
         assert captured.err == ""
@@ -1229,7 +1229,7 @@ class TestBomCreate:
             item, CycloneDxSupport.CDX_PROP_FILENAME, "from-property.zip")
 
         self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert len(responses.calls) == 2
         assert "Error" not in captured.out
         assert captured.err == ""
@@ -1260,7 +1260,7 @@ class TestBomCreate:
             item, CycloneDxSupport.CDX_PROP_FILENAME, "from-property.zip")
 
         self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        captured = self.capsys.readouterr()  # type: ignore
         assert len(responses.calls) == 2
         assert "Error" not in captured.out
         assert captured.err == ""
