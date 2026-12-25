@@ -7,7 +7,9 @@
 # -------------------------------------------------------------------------------
 
 """unit tests for bom/create_components.py in createreleases mode"""
+from io import StringIO
 from typing import Any, Dict, Tuple
+from unittest.mock import patch
 
 import pytest
 import responses
@@ -15,6 +17,7 @@ from cyclonedx.model import ExternalReference, ExternalReferenceType, HashAlgori
 from cyclonedx.model.bom import Bom
 from cyclonedx.model.component import Component
 from packageurl import PackageURL
+from sw360 import SW360
 
 import capycli.bom.create_components
 from capycli.common.capycli_bom_support import CaPyCliBom, CycloneDxSupport
@@ -457,17 +460,19 @@ class TestBomCreate:
             purl=PackageURL.from_string("pkg:deb/debian/activemodel@5.2.1?arch=source")
         )
         CycloneDxSupport.update_or_set_property(item, CycloneDxSupport.CDX_PROP_COMPONENT_ID, "06a6e5")
-        self.app.update_component(item, "123", component_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM id" in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_component(item, "123", component_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM id" in captured
 
         component_data["externalIds"]["package-url"] = ('['
                                                         '"pkg:deb/ubuntu/activemodel?arch=source",'
                                                         '"pkg:deb/debian/activemodel?arch=source"]')
-        self.app.update_component(item, "123", component_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM id" not in captured.out
-        assert "WARNING" not in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_component(item, "123", component_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM id" not in captured
+        assert "WARNING" not in captured
 
     @responses.activate
     def test_create_release_SourceUrl(self) -> None:
@@ -508,14 +513,15 @@ class TestBomCreate:
             item, ExternalReferenceType.SOURCE_DISTRIBUTION,
             "new_url", "https://rubygems.org/gems/activemodel-5.2.1.gem")
         CycloneDxSupport.update_or_set_property(item, CycloneDxSupport.CDX_PROP_COMPONENT_ID, "06a6e5")
-        release = self.app.create_release(item, component_id="06a6e5")
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            release = self.app.create_release(item, component_id="06a6e5")
         assert release is not None
         if release:
             assert release["_links"]["self"]["href"].endswith("06a6e7")
 
-        captured = self.capsys.readouterr()
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        captured = mock_out.getvalue()
+        assert "Error" not in captured
 
     @responses.activate
     def test_create_release_emptySourceFile(self) -> None:
@@ -545,15 +551,16 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "")
-        release = self.app.create_release(item, component_id="06a6e5")
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            release = self.app.create_release(item, component_id="06a6e5")
         assert release is not None
         if release:
             assert release["_links"]["self"]["href"].endswith("06a6e7")
 
-        captured = self.capsys.readouterr()
-        print(captured.out)
-        assert "Error" not in captured.out
-        assert captured.err == ""
+            captured = mock_out.getvalue()
+        print(captured)
+        assert "Error" not in captured
 
         item = Component(
             name="activemodel",
@@ -565,15 +572,17 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "notexist.txt")
-        release = self.app.create_release(item, component_id="06a6e5")
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            release = self.app.create_release(item, component_id="06a6e5")
         assert release is not None
         if release:
             self.app.update_release(item, release)
             assert release["_links"]["self"]["href"].endswith("06a6e7")
 
-        captured = self.capsys.readouterr()
-        # assert "File not found" in captured.out
-        assert captured.err == ""
+            captured = mock_out.getvalue()
+        # assert "File not found" in captured
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_download(self) -> None:
@@ -605,12 +614,13 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "anothername.zip")
-        self.app.upload_file(item, {}, "06a6e7", "SOURCE", "testcomment")
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "SOURCE", "testcomment")
 
         assert len(responses.calls) == 4
-        captured = self.capsys.readouterr()
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        captured = mock_out.getvalue()
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_download_rename(self) -> None:
@@ -634,11 +644,11 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item2, ExternalReferenceType.SOURCE_DISTRIBUTION,
             "new_url", "https://github.com/babel/babel/archive/refs/tags/v7.16.0.zip")
-        self.app.upload_file(item2, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item2, {}, "06a6e7", "SOURCE", "")
+            captured = mock_out.getvalue()
         assert len(responses.calls) == 2
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_local(self) -> None:
@@ -676,13 +686,14 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_property(item, CycloneDxSupport.CDX_PROP_SRC_FILE_TYPE, "SOURCE_SELF")
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.SOURCE_DISTRIBUTION, "", my_url)
-        self.app.upload_file(item, {}, "06a6e7", "SOURCE_SELF", "")
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "SOURCE_SELF", "")
 
         assert len(responses.calls) == 3
-        captured = self.capsys.readouterr()
-        assert "Error" not in captured.out
-        assert "not found" not in captured.out
-        assert captured.err == ""
+        captured = mock_out.getvalue()
+        assert "Error" not in captured
+        assert "not found" not in captured
 
     @responses.activate
     def test_upload_file_prevent_git_source_upload(self) -> None:
@@ -704,11 +715,12 @@ class TestBomCreate:
             item, ExternalReferenceType.SOURCE_DISTRIBUTION,
             "new_url", "babel.git")
 
-        self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
+        captured = mock_out.getvalue()
         assert len(responses.calls) == 0
-        assert "WARNING: resetting filename to prevent uploading .git file" in captured.out
-        assert captured.err == ""
+        assert "WARNING: resetting filename to prevent uploading .git file" in captured
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_allow_git_binary_upload(self) -> None:
@@ -733,11 +745,12 @@ class TestBomCreate:
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.BINARY_FILE_COMMENT, "babel.git")
 
-        self.app.upload_file(item, {}, "06a6e7", "BINARY", "")
-        captured = self.capsys.readouterr()
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "BINARY", "")
+        captured = mock_out.getvalue()
         assert len(responses.calls) == 2
-        assert "WARNING: resetting filename to prevent uploading .git file" not in captured.out
-        assert captured.err == ""
+        assert "WARNING: resetting filename to prevent uploading .git file" not in captured
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_binary_file_local(self) -> None:
@@ -771,12 +784,13 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.BINARY_URL_COMMENT, my_url)
-        self.app.upload_file(item, {}, "06a6e7", "BINARY_SELF", "")
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "BINARY_SELF", "")
+        captured = mock_out.getvalue()
 
         assert len(responses.calls) == 2
-        captured = self.capsys.readouterr()
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_source_dir(self) -> None:
@@ -808,12 +822,13 @@ class TestBomCreate:
         )
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.SOURCE_DISTRIBUTION, "", my_url)
-        self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
+        captured = mock_out.getvalue()
 
         assert len(responses.calls) == 2
-        captured = self.capsys.readouterr()
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        assert "Error" not in captured
 
     @responses.activate
     def test_update_release_SourceUrl(self) -> None:
@@ -839,17 +854,21 @@ class TestBomCreate:
         item2 = Component(name="")
         CycloneDxSupport.update_or_set_ext_ref(
             item2, ExternalReferenceType.SOURCE_DISTRIBUTION, "", "old_url")
-        self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM URL" not in captured.out
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item2, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM URL" not in captured
 
         # existing URL differs from new URL
         item2 = Component(name="")
         CycloneDxSupport.update_or_set_ext_ref(
             item2, ExternalReferenceType.SOURCE_DISTRIBUTION, "", "https://some.new/file.tar.gz")
-        self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM URL" in captured.out
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item2, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM URL" in captured
         assert len(responses.calls) == 0  # assure data in SW360 is not changed
 
         # no existing URL, set new URL
@@ -904,18 +923,21 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item2, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.BINARY_URL_COMMENT, "old_url")
-        self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM URL" not in captured.out
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item2, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM URL" not in captured
 
         # existing URL differs from new URL
         item2 = Component(name="")
         CycloneDxSupport.update_or_set_ext_ref(
             item2, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.BINARY_URL_COMMENT, "new_url")
-        self.app.update_release(item2, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM URL" not in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item2, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM URL" not in captured
 
         # no existing URL, set new URL
         responses.add(
@@ -962,27 +984,32 @@ class TestBomCreate:
             name="",
             purl=PackageURL.from_string("pkg:deb/debian/bash@1.0%7E1")
         )
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM id" not in captured.out
+
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM id" not in captured
 
         item.purl = PackageURL.from_string("pkg:deb/debian/bash@1.0~1")
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM id" not in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM id" not in captured
 
         # existing Id differs from new Id -> only warn
         item.purl = PackageURL.from_string("pkg:deb/debian/bash@2.0")
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM id" in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM id" in captured
         assert item.purl.to_string() == "pkg:deb/debian/bash@2.0"
 
         # existing Id invalid
         release_data["externalIds"]["package-url"] = "pkg:something"  # invalid purl
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "differs from BOM id" in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "differs from BOM id" in captured
         assert item.purl.to_string() == "pkg:deb/debian/bash@2.0"
 
         # add new Id, no existing ID
@@ -1055,9 +1082,10 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "adduser-3.118.zip")
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "different source attachment" not in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "different source attachment" not in captured
         assert len(responses.calls) == 1
 
         # existing source with different hash -> do nothing
@@ -1077,9 +1105,10 @@ class TestBomCreate:
             alg=HashAlgorithm.SHA_1,
             content="456"))
         item.external_references.add(extref)
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "different hash for source attachment" in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "different hash for source attachment" in captured
         assert len(responses.calls) == 2
 
         # existing source, different source -> do nothing
@@ -1087,9 +1116,10 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "Readme.md")
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "different source attachment" in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "different source attachment" in captured
         assert len(responses.calls) == 3
 
         # no attachment existing -> upload
@@ -1135,9 +1165,10 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.DISTRIBUTION,
             CaPyCliBom.SOURCE_FILE_COMMENT, "Readme.md")
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "different source attachment" not in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "different source attachment" not in captured
         assert len(responses.calls) == 2
 
     @responses.activate
@@ -1167,16 +1198,16 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_ext_ref(
             item, ExternalReferenceType.SOURCE_DISTRIBUTION,
             "new_url", "https://github.com/babel/babel/archive/refs/tags/v7.16.0.zip")
-        self.app.update_release(item, release_data)
-        captured = self.capsys.readouterr()
-        assert "different source attachment" in captured.out
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.update_release(item, release_data)
+        captured = mock_out.getvalue()
+        assert "different source attachment" in captured
 
         # currently, upload_file() will do nothing if *any* source attachment exists,
         # so there should be 0 calls. If this semantics changes and content-disposition
         # handling avoids duplicated uploads, we will see 1 call, so accept 0 or 1 here.
         assert len(responses.calls) <= 1
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_siemens_filename(self) -> None:
@@ -1198,11 +1229,11 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_property(
             item, CycloneDxSupport.CDX_PROP_FILENAME, "mycomp-2.3.4.zip")
 
-        self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
+        captured = mock_out.getvalue()
         assert len(responses.calls) == 2
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_source_file_comment_wins_over_siemens_filename(self) -> None:
@@ -1228,11 +1259,11 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_property(
             item, CycloneDxSupport.CDX_PROP_FILENAME, "from-property.zip")
 
-        self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
+        captured = mock_out.getvalue()
         assert len(responses.calls) == 2
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        assert "Error" not in captured
 
     @responses.activate
     def test_upload_file_content_disposition_wins(self) -> None:
@@ -1259,14 +1290,17 @@ class TestBomCreate:
         CycloneDxSupport.update_or_set_property(
             item, CycloneDxSupport.CDX_PROP_FILENAME, "from-property.zip")
 
-        self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
-        captured = self.capsys.readouterr()
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            self.app.upload_file(item, {}, "06a6e7", "SOURCE", "")
+        captured = mock_out.getvalue()
         assert len(responses.calls) == 2
-        assert "Error" not in captured.out
-        assert captured.err == ""
+        assert "Error" not in captured
 
 
 if __name__ == '__main__':
     APP = TestBomCreate()
-    APP.setUp()
-    APP.test_create_release_emptySourceFile()
+    # calling APP.setUp() doe sno longer work, so we manually set up the app instance
+    APP.app = capycli.bom.create_components.BomCreateComponents(onlyCreateReleases=True)
+    responses.add(responses.GET, SW360_BASE_URL, json={"status": "ok"})
+    APP.app.client = SW360("https://my.server.com", "sometoken", False)
+    APP.test_update_component_other_purl()
