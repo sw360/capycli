@@ -13,7 +13,7 @@ Support methods for HTML generation
 import html
 import os
 import platform
-from io import TextIOWrapper
+from typing import TextIO
 
 
 class HtmlSupport:
@@ -29,7 +29,7 @@ class HtmlSupport:
         """Return the os specific lineend"""
         return self.lineend
 
-    def write_start(self, htmlfile: TextIOWrapper) -> None:
+    def write_start(self, htmlfile: TextIO) -> None:
         """Writes the start tags."""
         htmlfile.write(
             '<?xml version="1.0" encoding="utf - 8" ?>' +
@@ -43,7 +43,7 @@ class HtmlSupport:
             '<html xmlns="http://www.w3.org/1999/xhtml">' +
             self.lineend)
 
-    def write_header(self, htmlfile: TextIOWrapper, title: str, style: str = "") -> None:
+    def write_header(self, htmlfile: TextIO, title: str, style: str = "") -> None:
         """Writes the header tags."""
         htmlfile.write("<head>" + self.lineend)
         htmlfile.write(
@@ -59,15 +59,15 @@ class HtmlSupport:
         htmlfile.write("</title>" + self.lineend)
         htmlfile.write("</head>" + self.lineend)
 
-    def start_body(self, htmlfile: TextIOWrapper) -> None:
+    def start_body(self, htmlfile: TextIO) -> None:
         """Write the start body tag."""
         htmlfile.write("<body>" + self.lineend)
 
-    def write_title_heading(self, htmlfile: TextIOWrapper, heading: str) -> None:
+    def write_title_heading(self, htmlfile: TextIO, heading: str) -> None:
         """Write a H1 heading."""
         htmlfile.write("<h1>" + heading + "</h1>" + self.lineend)
 
-    def end_body_and_finish(self, htmlfile: TextIOWrapper) -> None:
+    def end_body_and_finish(self, htmlfile: TextIO) -> None:
         """Write the end tags."""
         htmlfile.write("</body>" + self.lineend)
         htmlfile.write("</html>" + self.lineend)
