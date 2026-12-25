@@ -13,26 +13,18 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
-jobs:
-  prepare:
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
-        # python-version: ["3.14"]
-    uses: ./.github/workflows/prepare_install.yml
-    with:
-      python-version: ${{ matrix.python-version }}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
   test:
-    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
-        #python-version: ["3.14"]
 
     steps:
     - name: Checkout repository
@@ -67,7 +59,7 @@ jobs:
         indicators: true
         output: both
         thresholds: '50 75'
-    
+
     - name: Write to Job Summary
       run: |
         cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY

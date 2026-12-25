@@ -7,7 +7,6 @@
 name: Static Checks
 
 on:
-  # run workflow on all branches
   push:
     branches:
       - '*'
@@ -16,50 +15,38 @@ on:
       - '*'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   static-checks:
 
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.14"]
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-    - name: Set up Python ${{ matrix.python-version }}
+    - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with:
-        python-version: ${{ matrix.python-version }}
+        python-version: "3.14"
     - name: Install dependencies
       run: |
-        # update pip
         python -m pip install --upgrade pip
-
-        # install poetry
         python -m pip install poetry
-
-        # install all dependencies using poetry
         poetry install --no-root
 
     - name: Lint with flake8
       run: |
-        # show flake8 version
         poetry run flake8 --version
-
-        # stop the build if there are Python syntax errors or undefined names
         poetry run flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-
         poetry run flake8 . --count --statistics
 
-    - name: Run isort
+    - name: Check import order with isort
       run: |
-        # show isort version
         poetry run isort --version
-
-        # run isort
-        poetry run isort .
+        poetry run isort --check-only --diff .
 
     - name: markdownlint-cli
       uses: nosborn/github-action-markdown-cli@508d6cefd8f0cc99eab5d2d4685b1d5f470042c1  # v3.5.0
@@ -67,16 +54,10 @@ jobs:
         files: .
         config_file: .markdownlint.yaml
         dot: true
-        # ignore_files: examples/ignore/*
-        # ignore_path: examples/.markdownlintignore
-        # rules: examples/rules/custom.js
 
     - name: Run mypy
       run: |
-        # show mypy version
         poetry run mypy --version
-        
-        # run mypy
         poetry run mypy .
 
   reuse:

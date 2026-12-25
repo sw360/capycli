@@ -6,12 +6,16 @@
 
 name: Build Container Image
 
-on: 
+on:
     push:
         branches:
         - 'main'
         paths: ['Dockerfile']
     workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   REGISTRY: ghcr.io
@@ -21,7 +25,7 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
     with:
-      python-version: 3.14
+      python-version: "3.14"
 
   build-image:
     needs: build
@@ -100,4 +104,4 @@ jobs:
         run: |
           docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           docker run --rm ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest capycli --version > out || true
-          less out | grep "version"
+          cat out | grep "version"
