@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: (c) 2018-2026 Siemens
 # SPDX-License-Identifier: MIT
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 LABEL maintainer="thomas.graf@siemens.com"
 
 ARG MY_PATH=/opt/capycli
